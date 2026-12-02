@@ -16,7 +16,7 @@ import java.util.List;
 public class ScoreDao {
 
     /**
-     * 新增一条成绩。重复录入同一学生同一课程会抛 SQLException（唯一索引 uk_student_course）。
+     * 新增一条成绩。同一学生同一课程只能有一条记录（数据库里也有唯一索引兜底）。
      */
     public boolean addScore(String studentNo, String courseName, double score) throws SQLException {
         String sql = "INSERT INTO score (student_no, course_name, score) VALUES (?, ?, ?)";
@@ -31,6 +31,26 @@ public class ScoreDao {
             return ps.executeUpdate() > 0;
         } finally {
             DBUtil.close(ps, conn);
+        }
+    }
+
+    /**
+     * 某学生某门课是否已经录入过成绩。
+     */
+    public boolean exists(String studentNo, String courseName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM score WHERE student_no = ? AND course_name = ?";
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, studentNo);
+            ps.setString(2, courseName);
+            rs = ps.executeQuery();
+            return rs.next() && rs.getInt(1) > 0;
+        } finally {
+            DBUtil.close(rs, ps, conn);
         }
     }
 

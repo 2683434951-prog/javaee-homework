@@ -133,9 +133,8 @@ TEST-REPORT.md                  24 条功能测试记录（含手算校验）
 1. `getPassRate` 用一条 SQL 同时取总数和及格数：
    `SUM(CASE WHEN score >= 60 THEN 1 ELSE 0 END)`，分母为 0 时返回 0，避免除零。
 2. `getAvg` 用 `rs.wasNull()` 区分"没有记录"和"平均分真的是 0"。
-3. 重复录入靠数据库唯一索引 `uk_student_course(student_no, course_name)` 保证，Servlet 捕获 `SQLIntegrityConstraintViolationException` 转成中文提示。
-4. 登录成功后 `session.invalidate()` 再新建 Session，防会话固定攻击。
-5. 分数校验在服务端做（`0 <= score <= 100`），不能只靠前端 `type=number`。
+3. 重复录入先用 `SELECT COUNT(*)` 查一次，已存在就直接提示；数据库唯一索引 `uk_student_course(student_no, course_name)` 再兜一层。
+4. 分数校验在服务端做（`0 <= score <= 100`），不能只靠前端 `type=number`。
 
 ## 七、常见问题
 

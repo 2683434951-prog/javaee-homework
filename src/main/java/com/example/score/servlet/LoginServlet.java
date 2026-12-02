@@ -46,12 +46,8 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            // 登录成功后换一个新 Session，防止会话固定攻击（Session Fixation）
-            HttpSession old = req.getSession(false);
-            if (old != null) {
-                old.invalidate();
-            }
-            HttpSession session = req.getSession(true);
+            // 登录成功，把角色和学号放进 Session，后面的页面和过滤器都从这里取
+            HttpSession session = req.getSession();
             session.setAttribute("role", user.getRole());
             session.setAttribute("username", user.getUsername());
             session.setAttribute("studentNo", user.getStudentNo());

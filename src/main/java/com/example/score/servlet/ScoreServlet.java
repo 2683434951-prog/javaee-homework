@@ -11,7 +11,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -131,12 +130,12 @@ public class ScoreServlet extends HttpServlet {
             if (error == null && !studentDao.exists(studentNo)) {
                 error = "学号 " + studentNo + " 不存在，请先确认学生已建档";
             }
+            if (error == null && scoreDao.exists(studentNo, courseName)) {
+                error = "学号 " + studentNo + " 的《" + courseName + "》成绩已存在，请勿重复录入";
+            }
             if (error == null) {
                 scoreDao.addScore(studentNo, courseName, score);
             }
-        } catch (SQLIntegrityConstraintViolationException e) {
-            // 唯一索引 uk_student_course 拦住了重复录入
-            error = "学号 " + studentNo + " 的《" + courseName + "》成绩已存在，请勿重复录入";
         } catch (Exception e) {
             throw new ServletException("录入成绩失败", e);
         }
