@@ -119,6 +119,7 @@ src/main/webapp/
 sql/schema.sql                  建库建表 + 测试数据
 tools/InitDb.java               执行 schema.sql 的小工具
 TEST-REPORT.md                  24 条功能测试记录（含手算校验）
+实验报告/                       实验一 ~ 实验八的 docx 报告
 ```
 
 ## 六、分层与关键设计
